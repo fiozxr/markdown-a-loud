@@ -1,6 +1,6 @@
 <div align="center">
 
-# 🎧 Write A loud
+# 🎧 Markdown Aloud
 
 **A Markdown editor that reads your writing back to you, highlighting every word as it goes.**
 
@@ -10,7 +10,7 @@ Write on the left, read on the right, press play, and listen. Works in your brow
 ![No install](https://img.shields.io/badge/install-none-brightgreen)
 ![Single file](https://img.shields.io/badge/app-one%20HTML%20file-orange)
 
-**[▶ Try it live](https://fiozxr.github.io/write-a-loud/)** &nbsp;·&nbsp; [Download](https://github.com/fiozxr/write-a-loud/archive/refs/heads/main.zip) &nbsp;·&nbsp; [Report a problem](https://github.com/fiozxr/write-a-loud/issues)
+**[▶ Try it live](https://fiozxr.github.io/markdown-aloud/)** &nbsp;·&nbsp; [Download](https://github.com/fiozxr/markdown-aloud/archive/refs/heads/main.zip) &nbsp;·&nbsp; [Report a problem](https://github.com/fiozxr/markdown-aloud/issues)
 
 <img src="docs/screenshots/desktop.png" alt="WriteAloud on desktop: Markdown on the left, the rendered page on the right, and a floating audio player with the current word highlighted" width="860">
 
@@ -117,7 +117,7 @@ There is no build step. Edit `index.html`, refresh the browser, and you are done
 
 ## Contributing
 
-Bug reports, ideas and pull requests are welcome. Please open an [issue](https://github.com/YOUR-USERNAME/writealoud/issues) first for anything big. When you report a bug, include your browser, your device, which provider you used, and the message shown in the settings panel. Never include your API key.
+Bug reports, ideas and pull requests are welcome. Please open an [issue](https://github.com/fiozxr/markdown-aloud/issues) first for anything big. When you report a bug, include your browser, your device, which provider you used, and the message shown in the settings panel. Never include your API key.
 
 ## Credits
 
