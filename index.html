@@ -1,0 +1,959 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>WriteAloud – Markdown Editor That Reads to You</title>
+<meta name="description" content="Write Markdown and see it rendered live. Free online editor with split view, focus mode, 12 colour themes, PDF export, and read-aloud text-to-speech in 11 Indian languages with audio download.">
+<meta name="keywords" content="writealoud, markdown editor, read aloud markdown, online markdown editor, markdown preview, live preview, markdown to speech, text to speech, Sarvam AI, ElevenLabs, read aloud, distraction-free writing">
+<meta name="robots" content="index, follow, max-image-preview:large">
+<meta name="author" content="WriteAloud">
+<meta name="theme-color" content="#E9EDF3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10162A" media="(prefers-color-scheme: dark)">
+<meta name="color-scheme" content="light dark">
+<meta name="application-name" content="WriteAloud">
+<meta name="apple-mobile-web-app-title" content="WriteAloud">
+<meta name="mobile-web-app-capable" content="yes">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="WriteAloud">
+<meta property="og:title" content="WriteAloud – Markdown Editor That Reads to You">
+<meta property="og:description" content="Write Markdown and see it rendered live. Free online editor with split view, focus mode, 12 colour themes, PDF export, and read-aloud text-to-speech in 11 Indian languages with audio download.">
+<meta property="og:locale" content="en_US">
+<meta name="twitter:card" content="summary">
+<meta name="twitter:title" content="WriteAloud – Markdown Editor That Reads to You">
+<meta name="twitter:description" content="Write Markdown and see it rendered live. Free online editor with split view, focus mode, 12 colour themes, PDF export, and read-aloud text-to-speech in 11 Indian languages with audio download.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%232F4BDB'/%3E%3Cpath d='M12 46V18h7l8 11 8-11h7v28h-7V30l-8 11-8-11v16z' fill='white'/%3E%3C/svg%3E">
+<script type="application/ld+json">{"@context":"https://schema.org","@type":"WebApplication","name":"WriteAloud","description":"Write Markdown and see it rendered live. Free online editor with split view, focus mode, 12 colour themes, PDF export, and read-aloud text-to-speech in 11 Indian languages with audio download.","applicationCategory":"UtilitiesApplication","operatingSystem":"Any","browserRequirements":"Requires JavaScript","inLanguage":"en","offers":{"@type":"Offer","price":"0","priceCurrency":"USD"},"featureList":["Live Markdown preview","Write, split and read views","Focus mode","Light and dark theme","Read aloud with word-by-word highlighting","Audio download","11 Indian languages"]}</script>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,600;1,6..72,400&display=swap">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<style>
+:root{
+  --bg:#E9EDF3;--surface:#F8FAFC;--bar:#DDE3EC;--ink:#17203A;--muted:#5B6783;
+  --line:#C7D0DE;--accent:#2F4BDB;--on-accent:#fff;--code:#E3E8F1;
+  color-scheme:light;box-sizing:border-box;
+  padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);
+}
+@media (prefers-color-scheme:dark){
+  :root:not([data-theme]){
+    --bg:#10162A;--surface:#161E36;--bar:#0C1122;--ink:#E4E9F7;--muted:#8F9BBA;
+    --line:#2A3556;--accent:#8CA2FF;--on-accent:#10162A;--code:#1F2945;color-scheme:dark;
+  }
+}
+[data-theme="light"]{--bg:#E9EDF3;--surface:#F8FAFC;--bar:#DDE3EC;--ink:#17203A;--muted:#5B6783;--line:#C7D0DE;--accent:#2F4BDB;--on-accent:#fff;--code:#E3E8F1;color-scheme:light}
+[data-theme="dark"]{--bg:#10162A;--surface:#161E36;--bar:#0C1122;--ink:#E4E9F7;--muted:#8F9BBA;--line:#2A3556;--accent:#8CA2FF;--on-accent:#10162A;--code:#1F2945;color-scheme:dark}
+[data-theme="paper"]{--bg:#EFE6D5;--surface:#F8F1E3;--bar:#E4D8C0;--ink:#3B2F20;--muted:#7A6A52;--line:#D2C4A6;--accent:#A8501F;--on-accent:#fff;--code:#E9DDC6;color-scheme:light}
+[data-theme="solar"]{--bg:#EEE8D5;--surface:#FDF6E3;--bar:#E6DFC8;--ink:#073642;--muted:#586E75;--line:#D3CBB0;--accent:#268BD2;--on-accent:#fff;--code:#EDE6CF;color-scheme:light}
+[data-theme="ocean"]{--bg:#E3F1F7;--surface:#F4FAFD;--bar:#D3E8F1;--ink:#0B2E3F;--muted:#4F7488;--line:#BBD6E3;--accent:#0A7EA4;--on-accent:#fff;--code:#DCEBF3;color-scheme:light}
+[data-theme="rose"]{--bg:#F7E9EC;--surface:#FFF7F8;--bar:#F0D9DE;--ink:#3A1F27;--muted:#86606B;--line:#E6C6CE;--accent:#C2305A;--on-accent:#fff;--code:#F3DDE2;color-scheme:light}
+[data-theme="contrast"]{--bg:#FFFFFF;--surface:#FFFFFF;--bar:#F2F2F2;--ink:#000000;--muted:#333333;--line:#000000;--accent:#0033CC;--on-accent:#fff;--code:#EDEDED;color-scheme:light}
+[data-theme="nord"]{--bg:#2E3440;--surface:#3B4252;--bar:#272C36;--ink:#ECEFF4;--muted:#9AA5B8;--line:#4C566A;--accent:#88C0D0;--on-accent:#2E3440;--code:#434C5E;color-scheme:dark}
+[data-theme="dracula"]{--bg:#282A36;--surface:#303341;--bar:#21222C;--ink:#F8F8F2;--muted:#A0A6C8;--line:#44475A;--accent:#BD93F9;--on-accent:#282A36;--code:#3A3D4F;color-scheme:dark}
+[data-theme="forest"]{--bg:#10201A;--surface:#162A22;--bar:#0C1814;--ink:#E3F1E8;--muted:#8FB3A0;--line:#26443A;--accent:#5FD38D;--on-accent:#0C1814;--code:#1E3A2F;color-scheme:dark}
+[data-theme="midnight"]{--bg:#000000;--surface:#0A0A0A;--bar:#000000;--ink:#EDEDED;--muted:#8A8A8A;--line:#242424;--accent:#FFB454;--on-accent:#000;--code:#151515;color-scheme:dark}
+*,*::before,*::after{box-sizing:inherit}
+html{height:100%;background:var(--bg)}
+body{margin:0;height:100%;background:var(--bg);color:var(--ink);font:13px/1.4 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace}
+#app{height:100%;display:flex;flex-direction:column}
+header{display:flex;align-items:center;gap:10px;background:var(--bar);padding:8px 14px}
+header{border-bottom:1px solid var(--line);flex-wrap:wrap}
+h1.brand{margin:0 auto 0 0;font:600 19px/1 Newsreader,Georgia,serif;letter-spacing:.01em}
+.seg{display:flex}
+.seg button{border-radius:0}
+.seg button:first-child{border-radius:6px 0 0 6px}
+.seg button:last-child{border-radius:0 6px 6px 0}
+.seg button+button{margin-left:-1px}
+button{font:inherit;color:var(--ink);background:transparent;border:1px solid var(--line);border-radius:6px;padding:6px 11px;cursor:pointer}
+button:hover{background:var(--code)}
+button[aria-pressed="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+button:focus-visible,textarea:focus-visible{outline:2px solid var(--accent);outline-offset:-2px}
+button[hidden]{display:none}
+#exit{display:none}
+#app[data-focus] header{display:none}
+#app[data-focus] #exit{display:block;position:fixed;top:calc(env(safe-area-inset-top,0px) + 10px);right:12px;z-index:5;opacity:.3;padding:5px 9px;background:var(--surface);transition:opacity .15s}
+#exit:hover,#exit:focus-visible{opacity:1}
+main{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr}
+#app[data-view="write"] main,#app[data-view="read"] main{grid-template-columns:1fr}
+#app[data-view="write"] #preview,#app[data-view="read"] #ed{display:none}
+#ed{width:100%;height:100%;resize:none;border:0;background:var(--bg);color:var(--ink);padding:24px 26px 60px;font:14px/1.75 "JetBrains Mono",ui-monospace,Menlo,Consolas,monospace;tab-size:2}
+#preview{overflow:auto;background:var(--surface);border-left:1px solid var(--line)}
+#app[data-view="read"] #preview{border-left:0}
+#doc{max-width:68ch;margin:0 auto;padding:40px 28px 90px;font:18px/1.7 Newsreader,Georgia,serif;overflow-wrap:break-word}
+#doc>:first-child{margin-top:0}
+#doc h1,#doc h2,#doc h3{line-height:1.2;letter-spacing:-.01em;margin:1.6em 0 .5em}
+#doc h1{font-size:2.3em;font-weight:600}
+#doc h2{font-size:1.55em;font-weight:600;padding-bottom:.25em;border-bottom:1px solid var(--line)}
+#doc h3{font-size:1.2em;font-weight:600}
+#doc p,#doc ul,#doc ol,#doc pre,#doc table,#doc blockquote{margin:0 0 1.1em}
+#doc a{color:var(--accent);text-underline-offset:3px}
+#doc blockquote{margin-left:0;padding:.1em 0 .1em 1.1em;border-left:3px solid var(--accent);color:var(--muted);font-style:italic}
+#doc code{font:.82em "JetBrains Mono",ui-monospace,Menlo,monospace;background:var(--code);padding:.15em .4em;border-radius:4px}
+#doc pre{background:var(--code);padding:14px 16px;border-radius:8px;overflow-x:auto;line-height:1.55}
+#doc pre code{background:none;padding:0;font-size:.8em}
+#doc table{border-collapse:collapse;display:block;overflow-x:auto;font-size:.92em}
+#doc th,#doc td{border:1px solid var(--line);padding:6px 12px;text-align:left}
+#doc th{background:var(--code)}
+#doc hr{border:0;border-top:1px solid var(--line);margin:2em 0}
+#doc img{max-width:100%}
+#doc li input{margin-right:.5em}
+@media (max-width:720px){
+  #app[data-view="split"] main{grid-template-columns:1fr;grid-template-rows:1fr 1fr}
+  #app[data-view="split"] #preview{border-left:0;border-top:1px solid var(--line)}
+  #ed{padding:16px 16px 40px}
+  #doc{padding:24px 18px 60px;font-size:17px}
+}
+header{position:relative}
+#menu-btn,#fs{border:1px solid var(--line);border-radius:10px}
+#menu-btn svg,#fs svg{width:20px;height:20px}
+#menu-btn[aria-expanded="true"]{background:var(--accent);border-color:var(--accent);color:var(--on-accent)}
+#menu{display:none;position:absolute;left:10px;top:100%;margin-top:6px;width:min(380px,calc(100vw - 20px));max-height:calc(100vh - 90px);max-height:calc(100dvh - 90px);overflow:auto;background:var(--bar);border:1px solid var(--line);border-radius:14px;box-shadow:0 10px 30px rgba(0,0,0,.3);padding:12px;z-index:8}
+#menu[data-open]{display:block}
+.mh{margin:14px 0 6px;font-size:11px;letter-spacing:.08em;text-transform:uppercase;color:var(--muted)}
+.mh:first-child{margin-top:0}
+#menu .seg button{flex:1}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+.row button{flex:1 1 auto}
+#tts{display:flex;flex-direction:column;gap:8px}
+#tts button:disabled{opacity:.6;cursor:progress}
+#tts input,#tts select{width:100%;font:inherit;color:var(--ink);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:7px 8px;min-width:0}
+#tts-msg{color:var(--muted);font-size:12px;overflow-wrap:anywhere}
+#doc .w{border-radius:3px;transition:opacity .2s,background .12s,color .12s}
+#doc.tts{padding-bottom:230px}
+#doc.tts .w{opacity:.4;cursor:pointer}
+#doc.tts .w.rd{opacity:1}
+#doc.tts .w.on{opacity:1;background:var(--accent);color:var(--on-accent)}
+#dock{position:fixed;left:0;right:0;bottom:calc(env(safe-area-inset-bottom,0px) + 16px);display:flex;justify-content:center;padding:0 10px;pointer-events:none;z-index:6}
+#dock[data-state="idle"]{justify-content:flex-end}
+#app[data-focus] #dock{bottom:calc(env(safe-area-inset-bottom,0px) + 14px)}
+#dock>*{pointer-events:auto}
+#fab{display:flex;align-items:center;gap:10px}
+#dock[data-state="play"] #fab,#pl{display:none}
+#dock[data-state="play"] #pl{display:block}
+#pl{width:min(560px,100%);background:var(--bar);border:1px solid var(--line);border-radius:18px;box-shadow:0 8px 28px rgba(0,0,0,.3);padding:8px 12px 10px}
+.ib{width:38px;height:38px;padding:0;display:grid;place-items:center;border:0;border-radius:50%;background:transparent;color:var(--ink)}
+.ib svg{width:22px;height:22px;fill:currentColor}
+.ib.stroke svg{fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round}
+.ib.big{width:46px;height:46px;background:var(--accent);color:var(--on-accent)}
+.ib.big:hover{background:var(--accent);filter:brightness(1.1)}
+#fab .ib{background:var(--bar);border:1px solid var(--line);box-shadow:0 4px 14px rgba(0,0,0,.25)}
+#fab .ib.big{width:54px;height:54px;background:var(--accent);border-color:var(--accent)}
+#bar-row{display:flex;align-items:center;gap:10px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums}
+#bar-row span{min-width:38px}
+#t-tot{text-align:right}
+#bar{position:relative;flex:1;height:28px;cursor:pointer;touch-action:none}
+#trk{position:absolute;left:0;right:0;top:12px;height:4px;border-radius:2px;background:var(--line)}
+#buf,#fill{position:absolute;top:0;height:100%;border-radius:2px}
+#buf{background:var(--muted);opacity:.4}
+#fill{left:0;background:var(--accent)}
+#knob{position:absolute;top:8px;width:12px;height:12px;margin-left:-6px;border-radius:50%;background:var(--accent)}
+#ctl{display:flex;align-items:center;justify-content:space-between;gap:4px}
+#ctl .mid,#ctl .end{display:flex;align-items:center}
+#ctl .end .ib{width:34px;height:34px}
+.rate{width:44px;height:32px;padding:0;border-radius:16px;font-size:12px}
+#p-msg{margin-top:4px;font-size:12px;color:var(--muted);text-align:center;overflow-wrap:anywhere}
+#p-msg:empty{display:none}
+#print-meta{display:none}
+@page{size:A4;margin:20mm 18mm 22mm;
+  @bottom-center{content:counter(page) " / " counter(pages);font:9pt Newsreader,Georgia,serif;color:#6b7390}
+  @bottom-left{content:"WriteAloud";font:8pt Newsreader,Georgia,serif;color:#9aa2bb;letter-spacing:.06em;text-transform:uppercase}
+}
+@media print{
+  :root:root:root{--bg:#fff;--surface:#fff;--bar:#fff;--ink:#1c2333;--muted:#586079;--line:#d3d9e5;--accent:#2a44c4;--on-accent:#fff;--code:#f2f4f9;color-scheme:light;padding:0}
+  html,body{height:auto!important;background:#fff;color:var(--ink);-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  header,#dock,#ed,#exit,#menu,#themes{display:none!important}
+  #app,main{display:block!important;height:auto!important}
+  #app #preview{display:block!important;overflow:visible;border:0;background:#fff}
+  #print-meta{display:block;margin:0 0 14pt;padding-bottom:6pt;border-bottom:.75pt solid var(--line);font:8pt/1 "JetBrains Mono",ui-monospace,Menlo,monospace;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+  #doc{max-width:none;margin:0;padding:0!important;font:11pt/1.65 Newsreader,Georgia,"Times New Roman",serif;color:var(--ink);orphans:3;widows:3}
+  #doc h1,#doc h2,#doc h3,#doc h4{break-after:avoid;page-break-after:avoid}
+  #doc h1{font-size:26pt;line-height:1.15;margin:0 0 12pt;padding-bottom:8pt;border-bottom:2.5pt solid var(--accent)}
+  #doc h2{font-size:16pt;margin:22pt 0 8pt;padding-bottom:3pt;color:var(--accent);border-bottom:.75pt solid var(--line)}
+  #doc h3{font-size:12.5pt;margin:16pt 0 5pt}
+  #doc p,#doc ul,#doc ol,#doc pre,#doc table,#doc blockquote{margin:0 0 9pt}
+  #doc li{margin:2pt 0}
+  #doc a{color:var(--accent);text-decoration:underline;text-decoration-thickness:.5pt;text-underline-offset:2pt}
+  #doc blockquote{padding:6pt 0 6pt 12pt;border-left:3pt solid var(--accent);background:var(--code);color:var(--muted);break-inside:avoid}
+  #doc code{font-size:9pt;background:var(--code);padding:.5pt 3pt;border-radius:3pt}
+  #doc pre{padding:9pt 11pt;background:var(--code);border:.5pt solid var(--line);border-left:3pt solid var(--accent);border-radius:4pt;overflow:visible;white-space:pre-wrap;overflow-wrap:anywhere;break-inside:avoid;font-size:8.8pt;line-height:1.5}
+  #doc pre code{background:none;padding:0;font-size:inherit}
+  #doc table{display:table;width:calc(100% - 1pt);overflow:visible;font-size:10pt;border-collapse:collapse}
+  #doc thead{display:table-header-group}
+  #doc tr{break-inside:avoid}
+  #doc th,#doc td{border:.5pt solid var(--line);padding:4pt 8pt}
+  #doc th{background:var(--code);font-weight:600}
+  #doc tbody tr:nth-child(even) td{background:#f8f9fc}
+  #doc hr{border:0;border-top:.75pt solid var(--line);margin:16pt 0}
+  #doc img{max-width:100%;break-inside:avoid}
+  #doc .w,#doc.tts .w,#doc.tts .w.rd,#doc.tts .w.on{opacity:1!important;background:none!important;color:inherit!important;transition:none;cursor:auto}
+}
+header .seg button{padding:6px 10px}
+header{flex-wrap:nowrap}
+header .ib,header .seg{flex:none}
+h1.brand{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:480px){
+  header{gap:6px;padding:8px 10px}
+  h1.brand{font-size:14px}
+  header .seg button{padding:6px 7px;font-size:11.5px}
+}
+@media (max-width:380px){
+  h1.brand{font-size:13px}
+  header .seg button{padding:6px 5px;font-size:11px}
+}
+#tts .two{display:flex;gap:8px}
+#tts .two>*{flex:1 1 0;min-width:0}
+#themes{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;padding:max(16px,env(safe-area-inset-top,0px)) 16px max(16px,env(safe-area-inset-bottom,0px));background:rgba(0,0,0,.5);z-index:20}
+#themes[hidden]{display:none}
+.tp{--ring:var(--accent);width:min(560px,100%);max-height:calc(100vh - 32px);max-height:calc(100dvh - 32px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px));overflow:auto;background:var(--bar);color:var(--ink);border:1px solid var(--line);border-radius:18px;box-shadow:0 18px 50px rgba(0,0,0,.45);padding:14px 14px 16px}
+.tp-head{position:sticky;top:-14px;z-index:1;display:flex;align-items:center;justify-content:space-between;margin:-14px -14px 10px;padding:12px 14px 8px;background:var(--bar);font:600 17px/1 Newsreader,Georgia,serif}
+.tp-head .ib{width:34px;height:34px}
+.tp-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(132px,1fr));gap:10px}
+.tc{display:flex;flex-direction:column;gap:7px;padding:8px;text-align:left;border:2px solid var(--line);border-radius:12px;background:var(--bg);color:var(--ink)}
+.tc:hover{background:var(--bg);filter:brightness(1.04)}
+.tc[aria-checked="true"]{outline:3px solid var(--ring);outline-offset:2px}
+.tc-pre{display:block;overflow:hidden;border:1px solid var(--line);border-radius:8px;background:var(--surface)}
+.tc-bar{display:block;height:10px;background:var(--bar);border-bottom:1px solid var(--line)}
+.tc-body{display:block;padding:8px 8px 9px}
+.tc-body b{display:block;height:5px;margin-bottom:5px;border-radius:3px;background:var(--ink);opacity:.8}
+.tc-body b:nth-child(2){width:82%;background:var(--muted)}
+.tc-body b:nth-child(3){width:58%;background:var(--muted)}
+.tc-body em{display:block;width:34px;height:10px;margin-top:2px;border-radius:5px;background:var(--accent)}
+.tc-auto{display:flex;height:60px}
+.tc-auto i{flex:1;display:grid;place-items:center;font:600 18px/1 Newsreader,Georgia,serif;font-style:normal}
+.tc-auto i:first-child{background:#F8FAFC;color:#17203A}
+.tc-auto i:last-child{background:#161E36;color:#E4E9F7}
+.tc-name{display:flex;justify-content:space-between;align-items:center;font-size:12px;font-weight:600}
+.tc[aria-checked="true"] .tc-name::after{content:"✓";color:var(--accent)}
+@media (max-width:720px){
+  #themes{align-items:flex-end;padding:0}
+  .tp{width:100%;max-height:78vh;max-height:78dvh;border-radius:18px 18px 0 0;border-width:1px 0 0;padding:14px 12px calc(14px + env(safe-area-inset-bottom,0px))}
+  .tp-head{top:-14px;margin:-14px -12px 8px;padding:12px 14px 6px;font-size:16px}
+  .tp-grid{grid-template-columns:repeat(3,1fr);gap:8px}
+  .tc{gap:5px;padding:5px;border-width:1.5px;border-radius:10px}
+  .tc-pre{border-radius:6px}
+  .tc-bar{height:6px}
+  .tc-body{padding:5px 5px 6px}
+  .tc-body b{height:4px;margin-bottom:3px}
+  .tc-body b:nth-child(3){display:none}
+  .tc-body em{width:24px;height:7px;margin-top:3px}
+  .tc-auto{height:36px}
+  .tc-auto i{font-size:14px}
+  .tc-name{font-size:11px}
+}
+</style>
+</head>
+<body>
+<noscript><div style="padding:24px;font:16px/1.6 Georgia,serif;max-width:60ch;margin:auto"><h1>WriteAloud</h1><p>A free online Markdown editor with live preview, focus mode, 12 colour themes and read-aloud text-to-speech. Please enable JavaScript to use it.</p></div></noscript>
+<div id="app" data-view="split">
+  <header>
+    <button type="button" class="ib" id="menu-btn" aria-label="Settings" aria-expanded="false" aria-controls="menu"><svg viewBox="0 0 24 24"><path d="M19.14 12.94c.04-.3.06-.61.06-.94 0-.32-.02-.64-.07-.94l2.03-1.58a.49.49 0 0 0 .12-.61l-1.92-3.32a.488.488 0 0 0-.59-.22l-2.39.96c-.5-.38-1.03-.7-1.62-.94l-.36-2.54a.484.484 0 0 0-.48-.41h-3.84c-.24 0-.43.17-.47.41l-.36 2.54c-.59.24-1.13.57-1.62.94l-2.39-.96c-.22-.08-.47 0-.59.22L2.74 8.87c-.12.21-.08.47.12.61l2.03 1.58c-.05.3-.09.63-.09.94s.02.64.07.94l-2.03 1.58a.49.49 0 0 0-.12.61l1.92 3.32c.12.22.37.29.59.22l2.39-.96c.5.38 1.03.7 1.62.94l.36 2.54c.05.24.24.41.48.41h3.84c.24 0 .44-.17.47-.41l.36-2.54c.59-.24 1.13-.56 1.62-.94l2.39.96c.22.08.47 0 .59-.22l1.92-3.32c.12-.22.07-.47-.12-.61l-2.01-1.58zM12 15.6c-1.98 0-3.6-1.62-3.6-3.6s1.62-3.6 3.6-3.6 3.6 1.62 3.6 3.6-1.62 3.6-3.6 3.6z"/></svg></button>
+    <h1 class="brand">WriteAloud</h1>
+    <div class="seg" role="group" aria-label="View">
+      <button type="button" data-v="write" aria-pressed="false">Write</button>
+      <button type="button" data-v="split" aria-pressed="true">Split</button>
+      <button type="button" data-v="read" aria-pressed="false">Read</button>
+    </div>
+    <button type="button" class="ib stroke" id="fs" aria-label="Focus mode" title="Focus mode"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
+    <div id="menu" role="dialog" aria-label="Settings">
+      <div class="mh">Document</div>
+      <div class="row">
+        <button type="button" id="copy">Copy markdown</button>
+        <button type="button" id="pdf" title="Opens the print dialog. Choose Save as PDF.">Export PDF</button>
+        <button type="button" id="theme">Theme</button>
+      </div>
+      <div class="mh">Voice</div>
+      <div id="tts">
+        <div class="two">
+          <select id="prov" aria-label="Voice provider"><option value="sarvam">Sarvam AI</option><option value="elevenlabs">ElevenLabs</option></select>
+          <input type="password" id="key" placeholder="API key" autocomplete="off" spellcheck="false" aria-label="API key">
+        </div>
+        <select id="lang" aria-label="Language">
+            <option value="en-IN">English (India)</option><option value="hi-IN">Hindi</option>
+            <option value="bn-IN">Bengali</option><option value="gu-IN">Gujarati</option>
+            <option value="kn-IN">Kannada</option><option value="ml-IN">Malayalam</option>
+            <option value="mr-IN">Marathi</option><option value="od-IN">Odia</option>
+            <option value="pa-IN">Punjabi</option><option value="ta-IN">Tamil</option>
+            <option value="te-IN">Telugu</option>
+          </select>
+        <button type="button" id="dl">Download audio</button>
+        <span id="tts-msg">Key is saved only in this browser.</span>
+      </div>
+    </div>
+  </header>
+  <main>
+    <textarea id="ed" spellcheck="false" aria-label="Markdown source"></textarea>
+    <section id="preview" aria-label="Preview"><div id="print-meta" aria-hidden="true"></div><article id="doc"></article></section>
+  </main>
+  <div id="themes" role="dialog" aria-modal="true" aria-label="Choose a theme" hidden>
+    <div class="tp">
+      <div class="tp-head"><span>Choose a theme</span><button type="button" class="ib stroke" id="tp-close" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button></div>
+      <div class="tp-grid" role="radiogroup" aria-label="Themes"></div>
+    </div>
+  </div>
+  <div id="dock" data-state="idle">
+    <div id="fab">
+      <button type="button" class="ib big" id="fab-play" aria-label="Listen"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></button>
+    </div>
+    <div id="pl" role="group" aria-label="Audio player">
+      <div id="bar-row">
+        <span id="t-cur">0:00</span>
+        <div id="bar" role="slider" tabindex="0" aria-label="Seek" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><div id="trk"><div id="buf"></div><div id="fill"></div></div><div id="knob"></div></div>
+        <span id="t-tot">0:00</span>
+      </div>
+      <div id="ctl">
+        <button type="button" class="rate" id="p-rate" aria-label="Playback speed">1×</button>
+        <div class="mid">
+          <button type="button" class="ib" id="p-prev" aria-label="Previous passage"><svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zM20 6v12L9.5 12z"/></svg></button>
+          <button type="button" class="ib" id="p-back" aria-label="Back 10 seconds"><svg viewBox="0 0 24 24"><path d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
+          <button type="button" class="ib big" id="p-play" aria-label="Pause"><svg viewBox="0 0 24 24"><path d="M6 5h4v14H6zM14 5h4v14h-4z"/></svg></button>
+          <button type="button" class="ib" id="p-fwd" aria-label="Forward 10 seconds"><svg viewBox="0 0 24 24"><path transform="translate(24 0) scale(-1 1)" d="M11.99 5V1l-5 5 5 5V7c3.31 0 6 2.69 6 6s-2.69 6-6 6-6-2.69-6-6h-2c0 4.42 3.58 8 8 8s8-3.58 8-8-3.58-8-8-8z"/><text x="12" y="16" font-size="7" font-weight="700" text-anchor="middle" font-family="sans-serif">10</text></svg></button>
+          <button type="button" class="ib" id="p-next" aria-label="Next passage"><svg viewBox="0 0 24 24"><path d="M16 6h2v12h-2zM4 6l10.5 6L4 18z"/></svg></button>
+        </div>
+        <div class="end">
+          <button type="button" class="ib stroke" id="p-close" aria-label="Close player"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18"/></svg></button>
+        </div>
+      </div>
+      <div id="p-msg" role="status"></div>
+    </div>
+  </div>
+  <button type="button" id="exit" aria-label="Exit focus mode">Exit focus</button>
+</div>
+
+<script type="text/plain" id="sample"># Welcome to WriteAloud
+
+Write on the left, read on the right. Your draft is saved in this browser, so closing the tab won’t lose it.
+
+## Listen to your writing
+
+1. Open the settings (the gear, top left) and choose a voice provider.
+2. Paste your API key.
+3. Press the blue play button and follow along, word by word.
+
+Tap any word to jump to it. Select some text first to start from that spot.
+
+## Format your text
+
+Make text **bold**, *italic*, or ~~struck through~~. Add a [link](https://github.com) anywhere.
+
+> Quotes get a rule in the margin.
+
+- Bullets
+  - Nest them with two spaces
+- [x] Task lists
+- [ ] Tick them in the source
+
+## Code and tables
+
+Inline `code` sits in the line, and fenced blocks keep their spacing:
+
+```js
+const greeting = "Hello, world";
+console.log(greeting);
+```
+
+| Export | Format |
+|---|---|
+| Document | PDF |
+| Audio | WAV or MP3 |
+</script>
+
+<script>
+(function(){
+  var $=function(s){return document.querySelector(s)};
+  var ed=$('#ed'),doc=$('#doc'),pv=$('#preview'),app=$('#app'),root=document.documentElement;
+  var K={doc:'mdstudio:doc',theme:'mdstudio:theme',view:'mdstudio:view'};
+  var store={
+    get:function(k){try{return localStorage.getItem(k)}catch(e){return null}},
+    set:function(k,v){try{localStorage.setItem(k,v)}catch(e){}}
+  };
+
+  if(window.DOMPurify){
+    DOMPurify.addHook('afterSanitizeAttributes',function(n){
+      if(n.tagName==='A'){n.setAttribute('target','_blank');n.setAttribute('rel','noopener noreferrer')}
+    });
+  }
+
+  var raf=0,curHtml='';
+  function render(){
+    if(S&&S.on)closePlayer(true);
+    var t=ed.value,html;
+    if(window.marked&&window.DOMPurify){
+      html=DOMPurify.sanitize(marked.parse(t,{gfm:true}));
+    }else{
+      html='<pre>'+t.replace(/&/g,'&amp;').replace(/</g,'&lt;')+'</pre>';
+    }
+    curHtml=html;doc.innerHTML=html;
+  }
+  function schedule(){cancelAnimationFrame(raf);raf=requestAnimationFrame(render)}
+
+  ed.value=store.get(K.doc)||$('#sample').textContent.trim()+'\n';
+  ed.addEventListener('input',function(){store.set(K.doc,ed.value);schedule()});
+
+  /* scroll sync, split view only */
+  var lock=null,timer=0;
+  function sync(from,to){
+    if(app.dataset.view!=='split'||(lock&&lock!==from))return;
+    lock=from;
+    var r=from.scrollTop/Math.max(1,from.scrollHeight-from.clientHeight);
+    to.scrollTop=r*(to.scrollHeight-to.clientHeight);
+    clearTimeout(timer);timer=setTimeout(function(){lock=null},90);
+  }
+  ed.addEventListener('scroll',function(){sync(ed,pv)});
+  pv.addEventListener('scroll',function(){sync(pv,ed)});
+
+  /* view */
+  function setView(v){
+    app.dataset.view=v;
+    document.querySelectorAll('[data-v]').forEach(function(b){b.setAttribute('aria-pressed',String(b.dataset.v===v))});
+    store.set(K.view,v);
+  }
+  document.querySelectorAll('[data-v]').forEach(function(b){b.addEventListener('click',function(){setView(b.dataset.v);setMenu(false)})});
+  var sv=store.get(K.view);
+  if(sv==='write'||sv==='split'||sv==='read')setView(sv);
+
+  /* theme picker */
+  var THEMES=[['auto','Auto (device)',''],['light','Light','#E9EDF3'],['dark','Dark','#10162A'],['paper','Paper','#EFE6D5'],['solar','Solar','#EEE8D5'],['ocean','Ocean','#E3F1F7'],['rose','Rose','#F7E9EC'],['contrast','Contrast','#FFFFFF'],['nord','Nord','#2E3440'],['dracula','Dracula','#282A36'],['forest','Forest','#10201A'],['midnight','Midnight','#000000']];
+  var tp=$('#themes'),tpGrid=tp.querySelector('.tp-grid'),metas=document.querySelectorAll('meta[name="theme-color"]');
+  metas.forEach(function(m){m.dataset.o=m.content});
+  tpGrid.innerHTML=THEMES.map(function(t){
+    var pre=t[0]==='auto'
+      ?'<span class="tc-pre"><span class="tc-auto"><i>Aa</i><i>Aa</i></span></span>'
+      :'<span class="tc-pre"><span class="tc-bar"></span><span class="tc-body"><b></b><b></b><b></b><em></em></span></span>';
+    return '<button type="button" class="tc" role="radio" aria-checked="false" data-id="'+t[0]+'"'+(t[0]==='auto'?'':' data-theme="'+t[0]+'"')+'>'+pre+'<span class="tc-name">'+t[1]+'</span></button>';
+  }).join('');
+  function applyTheme(id,save){
+    var t=THEMES.filter(function(x){return x[0]===id})[0];
+    if(!t){id='auto';t=THEMES[0]}
+    if(id==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',id);
+    metas.forEach(function(m){m.content=id==='auto'?m.dataset.o:t[2]});
+    tpGrid.querySelectorAll('.tc').forEach(function(c){c.setAttribute('aria-checked',String(c.dataset.id===id))});
+    if(save)store.set(K.theme,id);
+  }
+  applyTheme(store.get(K.theme)||'auto',false);
+  function openThemes(){
+    setMenu(false);tp.hidden=false;
+    var cur=tpGrid.querySelector('[aria-checked="true"]');if(cur)cur.focus();
+  }
+  function closeThemes(){tp.hidden=true;$('#menu-btn').focus()}
+  $('#theme').addEventListener('click',openThemes);
+  $('#tp-close').addEventListener('click',closeThemes);
+  tp.addEventListener('pointerdown',function(e){if(e.target===tp)closeThemes()});
+  tpGrid.addEventListener('click',function(e){
+    var c=e.target.closest('.tc');if(c)applyTheme(c.dataset.id,true);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&!tp.hidden){e.stopPropagation();closeThemes()}
+  },true);
+
+  /* copy */
+  var cb=$('#copy'),ct=0;
+  function flash(msg){cb.textContent=msg;clearTimeout(ct);ct=setTimeout(function(){cb.textContent='Copy markdown'},1500)}
+  cb.addEventListener('click',function(){
+    function fallback(){
+      ed.select();
+      try{document.execCommand('copy');flash('Copied')}catch(e){flash('Press Ctrl+C')}
+    }
+    if(navigator.clipboard&&navigator.clipboard.writeText){
+      navigator.clipboard.writeText(ed.value).then(function(){flash('Copied')},fallback);
+    }else fallback();
+  });
+
+  /* focus mode: hides all chrome and also tries real fullscreen */
+  function setFocus(on){
+    if(on)setMenu(false);
+    if(on)app.setAttribute('data-focus','');else app.removeAttribute('data-focus');
+    try{
+      var p=on?(!document.fullscreenElement&&root.requestFullscreen&&root.requestFullscreen()):(document.fullscreenElement&&document.exitFullscreen());
+      if(p&&p.catch)p.catch(function(){});
+    }catch(e){}
+  }
+  $('#fs').addEventListener('click',function(){setFocus(true)});
+  $('#exit').addEventListener('click',function(){setFocus(false)});
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&app.hasAttribute('data-focus'))setFocus(false);
+  });
+  document.addEventListener('fullscreenchange',function(){
+    if(!document.fullscreenElement&&app.hasAttribute('data-focus'))app.removeAttribute('data-focus');
+  });
+
+  /* ---- PDF export: styled print stylesheet + nice file name ---- */
+  var pdfTitle=document.title,pdfStyle=document.createElement('style');
+  document.head.appendChild(pdfStyle);
+  window.addEventListener('beforeprint',function(){
+    var h=doc.querySelector('h1'),t=((h&&h.textContent)||'').replace(/\s+/g,' ').trim()||'WriteAloud';
+    pdfTitle=document.title;document.title=t;
+    var words=(doc.textContent.trim().match(/\S+/g)||[]).length;
+    $('#print-meta').textContent='WriteAloud · '+new Date().toLocaleDateString(undefined,{day:'numeric',month:'long',year:'numeric'})+' · '+words+' words';
+    pdfStyle.textContent='@page{@top-right{content:"'+t.slice(0,70).replace(/[\\"\n\r]/g,'')+'";font:8pt Newsreader,Georgia,serif;color:#9aa2bb}}@page:first{@top-right{content:none}}';
+  });
+  window.addEventListener('afterprint',function(){document.title=pdfTitle});
+  $('#pdf').addEventListener('click',function(){setMenu(false);setTimeout(function(){window.print()},60)});
+
+  /* ================= Sarvam AI TTS + lyrics-style reader ================= */
+  var SARVAM_URL='https://api.sarvam.ai/text-to-speech';
+  var tts=$('#tts'),keyIn=$('#key'),langSel=$('#lang'),provSel=$('#prov'),msg=$('#tts-msg');
+  var ELEVEN_URL='https://api.elevenlabs.io/v1/text-to-speech/',ELEVEN_VOICE='JBFqnCBsd6RMkjVDRZzb',ELEVEN_MODEL='eleven_flash_v2_5';
+  var PROVIDERS={
+    sarvam:{name:'Sarvam AI',ext:'wav',keyName:'mdstudio:sarvamKey'},
+    elevenlabs:{name:'ElevenLabs',ext:'mp3',keyName:'mdstudio:elevenKey'}
+  };
+  function prov(){return PROVIDERS[provSel.value]}
+  function loadKey(){
+    keyIn.value=store.get(prov().keyName)||'';
+    keyIn.placeholder=prov().name+' API key';
+    keyIn.setAttribute('aria-label',prov().name+' API key');
+  }
+  provSel.value=PROVIDERS[store.get('mdstudio:provider')]?store.get('mdstudio:provider'):'sarvam';
+  loadKey();
+  provSel.addEventListener('change',function(){
+    store.set('mdstudio:provider',provSel.value);loadKey();msg.textContent='';
+    if(S.on)closePlayer();
+  });
+  var MODEL='bulbul:v4-flash',DEFAULT_SPK='shubh_enhi_ads';
+  langSel.value=store.get('mdstudio:lang')||'en-IN';
+  keyIn.addEventListener('input',function(){store.set(prov().keyName,keyIn.value.trim())});
+  langSel.addEventListener('change',function(){store.set('mdstudio:lang',langSel.value)});
+  var menu=$('#menu'),menuBtn=$('#menu-btn');
+  function setMenu(open){
+    if(open)menu.setAttribute('data-open','');else menu.removeAttribute('data-open');
+    menuBtn.setAttribute('aria-expanded',String(open));
+  }
+  function openSettings(force){
+    var open=force===undefined?!menu.hasAttribute('data-open'):force;
+    setMenu(open);
+    if(open&&force===true)tts.scrollIntoView({block:'nearest'});
+  }
+  menuBtn.addEventListener('click',function(){openSettings()});
+  document.addEventListener('pointerdown',function(e){
+    if(menu.hasAttribute('data-open')&&!e.target.closest('#menu,#menu-btn'))setMenu(false);
+  });
+  document.addEventListener('keydown',function(e){
+    if(e.key==='Escape'&&menu.hasAttribute('data-open'))setMenu(false);
+  });
+
+  var dock=$('#dock'),au=new Audio(),RATES=[0.75,1,1.25,1.5,2];
+  var ICON={play:'M8 5v14l11-7z',pause:'M6 5h4v14H6zM14 5h4v14h-4z'};
+  var S={on:false,words:[],chunks:[],i:0,token:0,loadedI:-1,playing:false,fin:false,cur:-1,spc:.07,drag:false,lastScroll:0,raf:0,rate:parseFloat(store.get('mdstudio:rate'))||1};
+  if(RATES.indexOf(S.rate)<0)S.rate=1;
+  function rateLabel(){return String(S.rate)+'×'}
+  $('#p-rate').textContent=rateLabel();
+  function setPlayIcon(){
+    $('#p-play path').setAttribute('d',S.playing?ICON.pause:ICON.play);
+    $('#p-play').setAttribute('aria-label',S.playing?'Pause':'Play');
+  }
+  function say(t){$('#p-msg').textContent=t||''}
+  function fail(e){
+    var m=(e&&e.message)||String(e);
+    S.playing=false;setPlayIcon();say(m);msg.textContent=m;openSettings(true);
+  }
+  function fmt(t){t=Math.max(0,Math.round(t));var m=Math.floor(t/60),s=t%60;return m+':'+(s<10?'0':'')+s}
+
+  /* ---- provider requests (each resolves to an audio Blob) ---- */
+  var cache={};
+  function netErr(name){return new Error('Could not reach '+name+'. Open this file directly in your browser (not a preview) and check your connection.')}
+  function fetchSarvam(text){
+    return fetch(SARVAM_URL,{
+      method:'POST',
+      headers:{'Content-Type':'application/json','api-subscription-key':keyIn.value.trim()},
+      body:JSON.stringify({text:text,target_language_code:langSel.value,speaker:DEFAULT_SPK,model:MODEL,speech_sample_rate:24000})
+    }).then(function(r){
+      if(!r.ok)return r.text().then(function(t){throw new Error('Sarvam error '+r.status+': '+t.slice(0,160))});
+      return r.json();
+    },function(){throw netErr('Sarvam')}).then(function(d){
+      if(!d.audios||!d.audios[0])throw new Error('No audio returned');
+      var bin=atob(d.audios[0]),buf=new Uint8Array(bin.length);
+      for(var i=0;i<bin.length;i++)buf[i]=bin.charCodeAt(i);
+      return new Blob([buf],{type:'audio/wav'});
+    });
+  }
+  function fetchEleven(text){
+    var body={text:text,model_id:ELEVEN_MODEL},lc=langSel.value.split('-')[0];
+    if(lc==='en'||lc==='hi'||lc==='ta')body.language_code=lc; /* languages the Flash model can be pinned to */
+    return fetch(ELEVEN_URL+ELEVEN_VOICE+'?output_format=mp3_44100_128',{
+      method:'POST',
+      headers:{'Content-Type':'application/json','xi-api-key':keyIn.value.trim()},
+      body:JSON.stringify(body)
+    }).then(function(r){
+      if(!r.ok)return r.text().then(function(t){throw new Error('ElevenLabs error '+r.status+': '+t.slice(0,160))});
+      return r.blob();
+    },function(){throw netErr('ElevenLabs')}).then(function(b){return new Blob([b],{type:'audio/mpeg'})});
+  }
+  function fetchBlob(text){
+    var p=provSel.value,key=p+'|'+langSel.value+'|'+text;
+    if(cache[key])return cache[key];
+    var pr=p==='elevenlabs'?fetchEleven(text):fetchSarvam(text);
+    pr.catch(function(){delete cache[key]});
+    cache[key]=pr;
+    return pr;
+  }
+  function fetchAudio(text){return fetchBlob(text).then(function(b){return URL.createObjectURL(b)})}
+
+  /* ---- words: wrap every spoken word of the preview in a span ---- */
+  var BLOCK='p,li,h1,h2,h3,h4,h5,h6,td,th,blockquote,pre';
+  var END_RE=/[.!?।]["'”’)\]]*$/,PAUSE_RE=/[,;:–—]["'”’)\]]*$/,WORD_RE=/[\p{L}\p{N}]/u;
+  function buildWords(root,useSel){
+    var selOff=-1,sel=useSel&&window.getSelection&&window.getSelection();
+    if(sel&&sel.rangeCount&&!sel.isCollapsed){
+      var rg=sel.getRangeAt(0);
+      if(root.contains(rg.startContainer)){
+        var pre=document.createRange();pre.setStart(root,0);pre.setEnd(rg.startContainer,rg.startOffset);
+        selOff=pre.toString().length;
+      }
+    }
+    var tw=document.createTreeWalker(root,NodeFilter.SHOW_TEXT,null),nodes=[],n;
+    while((n=tw.nextNode()))nodes.push(n);
+    var words=[],off=0,start=0,found=false;
+    nodes.forEach(function(node){
+      var txt=node.nodeValue,len=txt.length,p=node.parentElement;
+      if(!p||p.closest('pre')||!WORD_RE.test(txt)){off+=len;return}
+      var frag=document.createDocumentFragment(),o=off;
+      txt.split(/(\s+)/).forEach(function(tok){
+        if(tok&&!/^\s+$/.test(tok)&&WORD_RE.test(tok)){
+          var sp=document.createElement('span');
+          sp.className='w';sp.textContent=tok;sp.dataset.i=words.length;
+          if(selOff>=0&&!found&&o+tok.length>selOff){start=words.length;found=true}
+          words.push({el:sp,t:tok,b:p.closest(BLOCK)||root});
+          frag.appendChild(sp);
+        }else if(tok)frag.appendChild(document.createTextNode(tok));
+        o+=tok.length;
+      });
+      node.parentNode.replaceChild(frag,node);
+      off+=len;
+    });
+    words.forEach(function(w,k){
+      var nx=words[k+1],sentence=END_RE.test(w.t),wt=w.t.length+1;
+      w.end=!nx||nx.b!==w.b;
+      if(PAUSE_RE.test(w.t))wt+=3;
+      if(sentence||w.end)wt+=6;
+      w.wt=wt;w.sentEnd=sentence||w.end;
+    });
+    return {words:words,start:start};
+  }
+
+  /* ---- chunks: a few sentences each, so seeking and prev/next feel natural ---- */
+  function buildChunks(W){
+    var MAX=380,HARD=1200,segs=[],s=0,k;
+    function len(a,b){var n=0;for(var q=a;q<=b;q++)n+=W[q].t.length+1;return n}
+    for(k=0;k<W.length;k++){
+      if(W[k].sentEnd||k===W.length-1){
+        var a=s,b=k;s=k+1;
+        while(len(a,b)>HARD){
+          var q=a,n=0;
+          while(q<b&&n+W[q].t.length+1<=HARD){n+=W[q].t.length+1;q++}
+          if(q===a)q=a+1;
+          segs.push([a,q-1]);a=q;
+        }
+        segs.push([a,b]);
+      }
+    }
+    var out=[],cur=null;
+    segs.forEach(function(g){
+      var l=len(g[0],g[1]);
+      if(cur&&cur.len+l>MAX){out.push(cur);cur=null}
+      if(cur){cur.b=g[1];cur.len+=l}else cur={a:g[0],b:g[1],len:l};
+    });
+    if(cur)out.push(cur);
+    out.forEach(function(c){
+      var parts=[],tot=0,st=[];
+      for(var q=c.a;q<=c.b;q++){
+        var w=W[q];st.push(tot);tot+=w.wt;
+        parts.push(w.t+(w.end&&!END_RE.test(w.t)?'.':''));
+      }
+      c.st=st.map(function(x){return x/tot});
+      c.text=parts.join(' ');c.chars=c.text.length;c.dur=0;c.url=null;c.p=null;
+    });
+    return out;
+  }
+  function chunkOf(wi){for(var i=0;i<S.chunks.length;i++)if(wi<=S.chunks[i].b)return i;return S.chunks.length-1}
+  function wordAt(c,f){var lo=0,hi=c.st.length-1;while(lo<hi){var m=(lo+hi+1)>>1;if(c.st[m]<=f)lo=m;else hi=m-1}return lo}
+
+  /* ---- timeline: real length for loaded chunks, estimate for the rest ---- */
+  function dur(c){return c.dur||c.chars*S.spc}
+  function startOf(i){var a=0;for(var j=0;j<i;j++)a+=dur(S.chunks[j]);return a}
+  function total(){return startOf(S.chunks.length)}
+  function updateSpc(){
+    var d=0,n=0;
+    S.chunks.forEach(function(c){if(c.dur){d+=c.dur;n+=c.chars}});
+    if(n)S.spc=d/n;
+  }
+  function curTime(){return startOf(S.i)+(S.loadedI===S.i&&isFinite(au.currentTime)?au.currentTime:0)}
+
+  function ensure(i){
+    var list=S.chunks,c=list[i];
+    if(!c)return Promise.reject(new Error('No such chunk'));
+    if(c.p)return c.p;
+    c.p=fetchAudio(c.text).then(function(url){
+      if(S.chunks!==list){URL.revokeObjectURL(url);throw new Error('closed')}
+      c.url=url;
+      return new Promise(function(res){
+        var a=new Audio(),done=false;
+        function fin(){if(!done){done=true;res()}}
+        a.preload='metadata';
+        a.onloadedmetadata=function(){if(isFinite(a.duration))c.dur=a.duration;fin()};
+        a.onerror=fin;setTimeout(fin,4000);a.src=url;
+      });
+    }).then(function(){updateSpc();return c},function(e){c.p=null;throw e});
+    return c.p;
+  }
+  function prefetch(i){if(i<S.chunks.length)ensure(i).catch(function(){})}
+
+  /* ---- highlighting ---- */
+  function follow(el){
+    if(Date.now()-S.lastScroll<3500||app.dataset.view==='write')return;
+    var r=el.getBoundingClientRect(),p=pv.getBoundingClientRect();
+    if(r.top<p.top+50||r.bottom>p.bottom-150)pv.scrollBy({top:r.top-p.top-p.height*.3,behavior:'smooth'});
+  }
+  function setCursor(g){
+    var W=S.words;
+    if(g===S.cur)return;
+    var k;
+    if(S.cur>=0&&W[S.cur])W[S.cur].el.classList.remove('on');
+    if(g>S.cur&&g-S.cur<60){for(k=Math.max(S.cur,0);k<g;k++)W[k].el.classList.add('rd')}
+    else for(k=0;k<W.length;k++)W[k].el.classList.toggle('rd',k<g);
+    S.cur=g;
+    if(g>=0&&W[g]){W[g].el.classList.add('on');follow(W[g].el)}
+  }
+  ['wheel','touchmove'].forEach(function(ev){pv.addEventListener(ev,function(){S.lastScroll=Date.now()},{passive:true})});
+
+  /* ---- progress bar ---- */
+  var bar=$('#bar');
+  function paint(T,tot){
+    var f=tot>0?Math.min(1,T/tot):0,i=S.i,j=i;
+    while(j<S.chunks.length&&S.chunks[j].url)j++;
+    var b0=startOf(i)/tot,b1=startOf(j)/tot;
+    $('#fill').style.width=(f*100)+'%';
+    $('#knob').style.left=(f*100)+'%';
+    $('#buf').style.left=(b0*100)+'%';
+    $('#buf').style.width=Math.max(0,(b1-b0)*100)+'%';
+    $('#t-cur').textContent=fmt(T);
+    var all=S.chunks.every(function(c){return c.dur});
+    $('#t-tot').textContent=(all?'':'~')+fmt(tot);
+    bar.setAttribute('aria-valuenow',String(Math.round(f*100)));
+    bar.setAttribute('aria-valuetext',fmt(T)+' of '+fmt(tot));
+  }
+  function tick(){
+    if(!S.on)return;
+    S.raf=requestAnimationFrame(tick);
+    var c=S.chunks[S.i],t=0,d=0;
+    if(S.loadedI===S.i&&isFinite(au.duration)&&au.duration>0){t=au.currentTime;d=au.duration}
+    if(!S.drag)paint(S.fin?total():startOf(S.i)+t,total());
+    if(d&&c&&!S.fin)setCursor(c.a+wordAt(c,t/d));
+  }
+
+  /* ---- playback ---- */
+  function playChunk(i,frac){
+    var my=++S.token,c=S.chunks[i];
+    if(!c)return;
+    frac=Math.max(0,Math.min(frac||0,.98));
+    S.i=i;S.fin=false;S.playing=true;S.loadedI=-1;setPlayIcon();
+    setCursor(c.a+wordAt(c,frac));
+    say(c.url?'':'Loading…');
+    ensure(i).then(function(){
+      if(my!==S.token)return;
+      say('');
+      au.onloadedmetadata=function(){
+        if(my!==S.token)return;
+        S.loadedI=i;
+        if(frac>0&&isFinite(au.duration))au.currentTime=frac*au.duration;
+        if(S.playing)au.play().catch(function(){S.playing=false;setPlayIcon();say('Tap play to start')});
+      };
+      au.src=c.url;
+      au.defaultPlaybackRate=S.rate;au.playbackRate=S.rate;
+      prefetch(i+1);prefetch(i+2);
+    }).catch(function(e){if(my===S.token&&S.on)fail(e)});
+  }
+  au.onended=function(){
+    if(!S.on||S.loadedI!==S.i)return;
+    if(S.i+1<S.chunks.length)playChunk(S.i+1,0);else finish();
+  };
+  function finish(){
+    S.fin=true;S.playing=false;setPlayIcon();setCursor(S.words.length);say('Finished');
+  }
+  function toggle(){
+    if(!S.on)return;
+    if(S.fin){playChunk(0,0);return}
+    if(S.playing){S.playing=false;au.pause();setPlayIcon();return}
+    S.playing=true;setPlayIcon();
+    if(S.loadedI===S.i)au.play().catch(function(){});else playChunk(S.i,0);
+  }
+  function seekGlobal(T){
+    var tot=total(),acc=0;
+    T=Math.max(0,Math.min(T,tot-.01));
+    for(var i=0;i<S.chunks.length;i++){
+      var d=dur(S.chunks[i]);
+      if(T<acc+d||i===S.chunks.length-1){playChunk(i,(T-acc)/d);return}
+      acc+=d;
+    }
+  }
+  function skip(sec){if(S.on)seekGlobal(curTime()+sec)}
+  function prev(){
+    if(!S.on)return;
+    if(S.loadedI===S.i&&au.currentTime>2)playChunk(S.i,0);else playChunk(Math.max(0,S.i-1),0);
+  }
+  function next(){
+    if(!S.on)return;
+    if(S.i+1<S.chunks.length)playChunk(S.i+1,0);else finish();
+  }
+  function seekToWord(wi){
+    var ci=chunkOf(wi),c=S.chunks[ci];
+    playChunk(ci,c.st[wi-c.a]);
+  }
+
+  /* ---- open / close ---- */
+  function setMedia(on){
+    if(!('mediaSession' in navigator))return;
+    try{
+      var ms=navigator.mediaSession;
+      if(on){
+        var h=doc.querySelector('h1');
+        ms.metadata=new MediaMetadata({title:(h&&h.textContent)||'WriteAloud',artist:prov().name});
+      }
+      var acts={play:toggle,pause:toggle,seekbackward:function(){skip(-10)},seekforward:function(){skip(10)},previoustrack:prev,nexttrack:next};
+      Object.keys(acts).forEach(function(k){ms.setActionHandler(k,on?acts[k]:null)});
+    }catch(e){}
+  }
+  function openPlayer(){
+    if(S.on)return;
+    if(!keyIn.value.trim()){openSettings(true);msg.textContent='Paste your '+prov().name+' API key above first.';keyIn.focus();return}
+    var b=buildWords(doc,true);
+    if(!b.words.length){openSettings(true);msg.textContent='Nothing to read.';return}
+    S.words=b.words;S.chunks=buildChunks(b.words);S.on=true;S.cur=-1;S.fin=false;S.loadedI=-1;
+    doc.classList.add('tts');dock.dataset.state='play';
+    openSettings(false);say('');
+    var ci=chunkOf(b.start),c=S.chunks[ci];
+    playChunk(ci,c.st[b.start-c.a]);
+    S.raf=requestAnimationFrame(tick);
+    setMedia(true);
+  }
+  function closePlayer(skipRender){
+    S.on=false;S.token++;S.playing=false;cancelAnimationFrame(S.raf);
+    au.onloadedmetadata=null;au.pause();au.removeAttribute('src');au.load();
+    S.chunks.forEach(function(c){if(c.url)URL.revokeObjectURL(c.url)});
+    S.chunks=[];S.words=[];S.cur=-1;S.loadedI=-1;
+    doc.classList.remove('tts');dock.dataset.state='idle';say('');
+    setMedia(false);
+    if(!skipRender)render();
+  }
+
+  /* ---- download the whole document as one WAV ---- */
+  function wavParts(buf){
+    var u=new Uint8Array(buf),v=new DataView(buf);
+    if(buf.byteLength<44||String.fromCharCode(u[0],u[1],u[2],u[3])!=='RIFF')throw new Error('Unexpected audio format');
+    var pos=12,fmtB=null,data=null;
+    while(pos+8<=buf.byteLength){
+      var id=String.fromCharCode(u[pos],u[pos+1],u[pos+2],u[pos+3]),size=v.getUint32(pos+4,true);
+      if(id==='fmt ')fmtB=u.subarray(pos+8,pos+8+size);
+      if(id==='data'){
+        var end=pos+8+size;
+        if(size===0||end>buf.byteLength)end=buf.byteLength;
+        data=u.subarray(pos+8,end);break;
+      }
+      pos+=8+size+(size&1);
+    }
+    if(!fmtB||!data)throw new Error('Unexpected audio format');
+    return {fmt:fmtB,data:data};
+  }
+  function joinWav(bufs){
+    var parts=bufs.map(wavParts),n=0;
+    parts.forEach(function(p){n+=p.data.length});
+    var f=parts[0].fmt,pad=f.length&1,head=12+8+f.length+pad+8;
+    var out=new Uint8Array(head+n),dv=new DataView(out.buffer);
+    function str(o,t){for(var i=0;i<t.length;i++)out[o+i]=t.charCodeAt(i)}
+    str(0,'RIFF');dv.setUint32(4,head-8+n,true);str(8,'WAVE');
+    str(12,'fmt ');dv.setUint32(16,f.length,true);out.set(f,20);
+    var o=20+f.length+pad;
+    str(o,'data');dv.setUint32(o+4,n,true);
+    var q=o+8;
+    parts.forEach(function(p){out.set(p.data,q);q+=p.data.length});
+    return new Blob([out],{type:'audio/wav'});
+  }
+  function joinMp3(bufs){
+    var n=0;bufs.forEach(function(b){n+=b.byteLength});
+    var out=new Uint8Array(n),o=0;
+    bufs.forEach(function(b){out.set(new Uint8Array(b),o);o+=b.byteLength});
+    return new Blob([out],{type:'audio/mpeg'});
+  }
+  var dl=$('#dl'),dlBusy=false;
+  dl.addEventListener('click',function(){
+    if(dlBusy)return;
+    if(!keyIn.value.trim()){msg.textContent='Paste your '+prov().name+' API key first.';keyIn.focus();return}
+    var tmp=document.createElement('div');
+    tmp.innerHTML=curHtml;
+    var b=buildWords(tmp,false);
+    if(!b.words.length){msg.textContent='Nothing to read.';return}
+    var list=buildChunks(b.words),bufs=[],label=dl.textContent,P=prov();
+    var h=tmp.querySelector('h1,h2,h3');
+    var name=((h&&h.textContent)||'markdown-audio').trim().toLowerCase().replace(/[^\p{L}\p{N}]+/gu,'-').replace(/^-+|-+$/g,'').slice(0,60)||'markdown-audio';
+    dlBusy=true;dl.disabled=true;
+    function step(i){
+      dl.textContent='Generating '+(i+1)+' / '+list.length+'…';
+      return fetchBlob(list[i].text).then(function(bl){return bl.arrayBuffer()}).then(function(ab){
+        bufs.push(ab);
+        if(i+1<list.length)return step(i+1);
+      });
+    }
+    step(0).then(function(){
+      var blob=P.ext==='mp3'?joinMp3(bufs):joinWav(bufs),a=document.createElement('a');
+      a.href=URL.createObjectURL(blob);a.download=name+'.'+P.ext;
+      document.body.appendChild(a);a.click();a.remove();
+      setTimeout(function(){URL.revokeObjectURL(a.href)},5000);
+      msg.textContent='Saved '+name+'.'+P.ext+' ('+(blob.size/1048576).toFixed(1)+' MB).';
+    }).catch(function(e){msg.textContent=(e&&e.message)||'Download failed'}).then(function(){
+      dlBusy=false;dl.disabled=false;dl.textContent=label;
+    });
+  });
+
+  /* ---- controls ---- */
+  $('#fab-play').addEventListener('click',openPlayer);
+  $('#p-close').addEventListener('click',function(){closePlayer()});
+  $('#p-play').addEventListener('click',toggle);
+  $('#p-back').addEventListener('click',function(){skip(-10)});
+  $('#p-fwd').addEventListener('click',function(){skip(10)});
+  $('#p-prev').addEventListener('click',prev);
+  $('#p-next').addEventListener('click',next);
+  $('#p-rate').addEventListener('click',function(){
+    S.rate=RATES[(RATES.indexOf(S.rate)+1)%RATES.length];
+    store.set('mdstudio:rate',String(S.rate));
+    au.defaultPlaybackRate=S.rate;au.playbackRate=S.rate;
+    $('#p-rate').textContent=rateLabel();
+  });
+  doc.addEventListener('click',function(e){
+    if(!S.on)return;
+    var el=e.target.closest&&e.target.closest('.w');
+    if(el)seekToWord(+el.dataset.i);
+  });
+  function barTime(e){
+    var r=bar.getBoundingClientRect();
+    return Math.max(0,Math.min(1,(e.clientX-r.left)/r.width))*total();
+  }
+  bar.addEventListener('pointerdown',function(e){
+    if(!S.on)return;
+    S.drag=true;bar.setPointerCapture(e.pointerId);paint(barTime(e),total());
+  });
+  bar.addEventListener('pointermove',function(e){if(S.drag)paint(barTime(e),total())});
+  function endDrag(e){
+    if(!S.drag)return;
+    S.drag=false;
+    if(e.type==='pointerup')seekGlobal(barTime(e));
+  }
+  bar.addEventListener('pointerup',endDrag);
+  bar.addEventListener('pointercancel',endDrag);
+  bar.addEventListener('keydown',function(e){
+    if(!S.on)return;
+    var k=e.key;
+    if(k==='ArrowLeft'||k==='ArrowDown')skip(-10);
+    else if(k==='ArrowRight'||k==='ArrowUp')skip(10);
+    else if(k==='Home')seekGlobal(0);
+    else if(k==='End')seekGlobal(total());
+    else return;
+    e.preventDefault();
+  });
+  document.addEventListener('keydown',function(e){
+    if(!S.on||e.target.closest('input,textarea,select,[role="slider"],#themes'))return;
+    if(e.code==='Space'){e.preventDefault();toggle()}
+  });
+
+  render();
+})();
+</script>
+</body>
+</html>
